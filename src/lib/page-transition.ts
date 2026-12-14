@@ -17,7 +17,7 @@ function reset() {
   covered = false;
   const layer = curtain();
   if (layer) {
-    layer.style.transform = 'translateY(100%)';
+    layer.style.transform = 'translateX(100%)';
     layer.style.pointerEvents = 'none';
   }
 }
@@ -56,8 +56,8 @@ document.addEventListener('astro:before-preparation', (event) => {
     try {
       await loader();
       if (event.signal.aborted || current !== generation || reduced.matches) return;
-      await move(covered ? 'translateY(0)' : 'translateY(100%)', 'translateY(0)', 420);
-      if (event.signal.aborted || current !== generation) return;
+      await move(covered ? 'translateX(0)' : 'translateX(100%)', 'translateX(0)', 330);
+      if (event.signal.aborted || current !== generation || reduced.matches) return;
       covered = true;
     } catch (error) {
       if (current === generation) reset();
@@ -69,19 +69,17 @@ document.addEventListener('astro:before-preparation', (event) => {
 document.addEventListener('astro:page-load', async () => {
   if (!covered || reduced.matches) { reset(); return; }
   const current = generation;
-  await move('translateY(0)', 'translateY(-100%)', 620);
-  if (current !== generation) return;
-  reset();
   // Animate only visible introductory content; do not hide offscreen content.
-  const heading = document.querySelector('main h1');
-  const parent = heading?.parentElement;
+  const parent = document.querySelector('[data-page-intro]');
   const items = parent ? Array.from(parent.children).filter((item) =>
     item.getBoundingClientRect().bottom > 0 && item.getBoundingClientRect().top < innerHeight,
   ).slice(0, 4) : [];
   reveals = items.map((item, index) => item.animate(
     [{ opacity: 0, transform: 'translateY(20px)' }, { opacity: 1, transform: 'translateY(0)' }],
-    { duration: 460, delay: index * 65, easing, fill: 'backwards' },
+    { duration: 440, delay: 160 + index * 55, easing, fill: 'backwards' },
   ));
+  await move('translateX(0)', 'translateX(-100%)', 470);
+  if (current === generation) reset();
 });
 
 reduced.addEventListener('change', () => {

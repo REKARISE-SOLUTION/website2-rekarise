@@ -2,16 +2,11 @@
 
 ## UI galeri editorial
 
-`src/components/WorkGallery.astro` memaparkan empat projek sebenar dengan pautan
-ke halaman kes, label yang boleh dibaca dan fokus keyboard. Komponen dirender
-oleh Astro tanpa hydration tambahan. Pada telefon, galeri boleh disapu secara
-mendatar dengan scroll snap; setiap kad kekal sebagai pautan HTML biasa.
-`src/styles/editorial.css` mengawal susun atur galeri, header minimal, tipografi,
-kad servis dan panel hubungan ice grey. Warna UI lama turut diganti dalam
-`site.css` dan favicon. Imej hasil kerja pelanggan mengekalkan warna asal.
-
-Reka bentuk mengambil arah ruang kosong, galeri monokrom dan tipografi editorial
-daripada imej rujukan pengguna, sambil menggunakan kandungan dan identiti Rekarise.
+`src/components/WorkGallery.astro` memaparkan empat projek Rekarise dengan
+kawalan sebelumnya dan seterusnya. Astro menjana galeri dan pautan projek sebagai
+HTML. Indeks di bawah galeri menyenaraikan semua projek, termasuk tanpa JavaScript.
+`src/styles/site.css` mengawal tajuk besar, indeks karya berwarna ice grey,
+senarai servis dan panel pertanyaan racing red.
 
 Pilihan A (tirai berjenama) menggunakan Astro ClientRouter dan Web Animations API.
 Projek asal ialah Astro + React islands, sesuai untuk laman agensi dan portfolio.
@@ -22,7 +17,7 @@ Tiada dependency animasi tambahan. Motion sedia ada kekal untuk interaksi React.
 ```text
 src/components/PageTransition.astro   # Tirai dekoratif, dipersist merentas swap
 src/lib/page-transition.ts           # Lifecycle loader, abort, reveal dan reduced motion
-src/styles/page-transition.css      # Palet dan lapisan tirai
+src/styles/page-transition.css      # Lapisan tirai dan reduced motion
 src/layouts/SiteLayout.astro          # Import CSS, komponen dan ClientRouter
 ```
 
@@ -41,16 +36,16 @@ npm run dev
 ## Tingkah laku
 
 Router memuatkan destinasi dahulu. Loader kemudian menunggu tirai menutup skrin
-selama 420ms sebelum DOM ditukar. `astro:after-swap` menetapkan skrol halaman biasa
+secara mendatar selama 330ms sebelum DOM ditukar. `astro:after-swap` menetapkan skrol halaman biasa
 ke atas semasa tirai masih tertutup. Hash destinasi dan Back/Forward menggunakan
 pengurusan skrol Astro. BM/EN mengekalkan seksyen bacaan melalui kod layout asal.
-`astro:page-load` membuka tirai selama 620ms, kemudian memperkenalkan sehingga empat
-elemen intro yang terlihat dengan sela 65ms. Pautan seksyen halaman yang sama
+`astro:page-load` membuka tirai selama 470ms dan memperkenalkan sehingga empat
+elemen intro yang terlihat dengan sela 55ms. Pautan seksyen halaman yang sama
 terus berfungsi sebagai navigasi anchor.
 
 Animasi hanya menggunakan transform dan opacity. Palet asas ialah obsidian
-`#0b0d10`, ice grey `#e8edf0`, racing red `#c8102e`; 60/30/10 ialah panduan
-komposisi visual, bukan kiraan piksel. Warna imej portfolio asal dikekalkan.
+`#101113`, ice grey `#e8edf0` dan racing red `#c8102e`. Nisbah 60/30/10
+menjadi panduan komposisi visual. Imej portfolio menggunakan warna asalnya.
 
 `prefers-reduced-motion` melangkau tirai dan reveal, termasuk apabila tetapan
 berubah semasa navigasi. Abort membatalkan animasi dan melepaskan lapisan.

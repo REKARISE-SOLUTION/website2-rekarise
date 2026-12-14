@@ -5,13 +5,14 @@ interface Props {
   lang: Language;
   jerseyImage: string;
   jerseySrcSet?: string;
+  priority?: boolean;
 }
 
-export default function ProjectArt({ project, lang, jerseyImage, jerseySrcSet }: Props) {
+export default function ProjectArt({ project, lang, jerseyImage, jerseySrcSet, priority = false }: Props) {
   if (project === 'jersey') {
     return (
       <div className="project-art jersey-art">
-        <img src={jerseyImage} srcSet={jerseySrcSet} sizes={jerseySrcSet ? 'auto, (max-width: 600px) 94vw, 48vw' : undefined} alt="" loading="lazy" decoding="async" width="1536" height="1024" />
+        <img src={jerseyImage} srcSet={jerseySrcSet} sizes={jerseySrcSet ? '(max-width: 660px) 94vw, 68vw' : undefined} alt="" loading={priority ? 'eager' : 'lazy'} fetchPriority={priority ? 'high' : undefined} decoding="async" width="1536" height="1024" />
       </div>
     );
   }

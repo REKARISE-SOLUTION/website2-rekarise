@@ -1,18 +1,71 @@
 ---
+import { ArrowLeft, ArrowRight, ArrowUpRight } from '@lucide/astro';
 import ProjectArt from './ProjectArt';
 import { projects, caseUrl, type Language } from '../lib/site';
+
 const { lang, image, srcset } = Astro.props as { lang: Language; image: string; srcset: string };
+const bm = lang === 'ms';
+const number = (index: number) => String(index + 1).padStart(2, '0');
 ---
-<div class="work-gallery" aria-label={lang === 'ms' ? 'Teroka projek pilihan' : 'Explore selected projects'}>
-  <div class="gallery-ruler" aria-hidden="true"></div>
-  <div class="gallery-track">
+
+<rekarise-gallery class="featured-work" aria-label={bm ? 'Projek pilihan' : 'Featured work'}>
+  <div class="featured-frame">
     {projects.map((project, index) => (
-      <a class="gallery-panel" href={caseUrl(lang, project)} aria-label={project[lang].title}>
-        <div class="gallery-image"><ProjectArt project={project.id} lang={lang} jerseyImage={image} jerseySrcSet={srcset} /></div>
-        <span class="gallery-index">0{index + 1}</span>
-        <div class="gallery-label"><span>{project[lang].label}</span><strong>{project[lang].title}</strong></div>
-      </a>
+      <article class="featured-slide" data-slide hidden={index !== 0}>
+        <div class="featured-art" aria-hidden="true">
+          <ProjectArt project={project.id} lang={lang} jerseyImage={image} jerseySrcSet={srcset} priority={index === 0} />
+        </div>
+        <div class="featured-caption">
+          <p class="folio-label"><span>{number(index)}</span> {project[lang].label}</p>
+          <h2>{project[lang].title}</h2>
+          <a class="featured-link" href={caseUrl(lang, project)} aria-label={`${bm ? 'Lihat projek' : 'View project'}: ${project[lang].title}`}>{bm ? 'Lihat projek' : 'View project'} <ArrowUpRight size={17} aria-hidden="true" /></a>
+        </div>
+      </article>
     ))}
   </div>
-  <div class="gallery-meta"><span>{lang === 'ms' ? 'KARYA PILIHAN / REKARISE' : 'SELECTED WORK / REKARISE'}</span><span>{lang === 'ms' ? 'Pilih untuk meneroka' : 'Select to explore'} <i></i> 04</span></div>
-</div>
+  <div class="featured-controls" data-controls hidden>
+    <p class="featured-count" aria-live="polite" aria-atomic="true">
+      <span data-count aria-hidden="true">01</span><span aria-hidden="true"> / {number(projects.length - 1)}</span>
+      <span class="visually-hidden" data-announcement></span>
+    </p>
+    <button type="button" data-step="-1" aria-label={bm ? 'Projek sebelumnya' : 'Previous project'}><ArrowLeft size={23} aria-hidden="true" /></button>
+    <button type="button" data-step="1" aria-label={bm ? 'Projek seterusnya' : 'Next project'}><ArrowRight size={23} aria-hidden="true" /></button>
+  </div>
+</rekarise-gallery>
+
+<script>
+  class RekariseGallery extends HTMLElement {
+    connectedCallback() {
+      const controls = this.querySelector<HTMLElement>('[data-controls]');
+      const count = this.querySelector('[data-count]');
+      const announcement = this.querySelector('[data-announcement]');
+      const slides = Array.from(this.querySelectorAll<HTMLElement>('[data-slide]'));
+      if (!controls || !count || !announcement || slides.length < 2) return;
+
+      let index = slides.findIndex((slide) => !slide.hidden);
+      controls.hidden = false;
+
+      controls.onclick = (event) => {
+        if (!(event.target instanceof Element)) return;
+        const button = event.target.closest<HTMLButtonElement>('[data-step]');
+        if (!button) return;
+
+        const direction = Number(button.dataset.step);
+        slides[index].hidden = true;
+        index = (index + direction + slides.length) % slides.length;
+        const slide = slides[index];
+        slide.hidden = false;
+        count.textContent = String(index + 1).padStart(2, '0');
+        announcement.textContent = slide.querySelector('h2')?.textContent ?? '';
+
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        slide.querySelector('.featured-art')?.animate(
+          [{ opacity: .35, transform: `translateX(${direction * 3}%)` }, { opacity: 1, transform: 'translateX(0)' }],
+          { duration: 460, easing: 'cubic-bezier(.2,.75,.25,1)' },
+        );
+      };
+    }
+  }
+
+  if (!customElements.get('rekarise-gallery')) customElements.define('rekarise-gallery', RekariseGallery);
+</script>

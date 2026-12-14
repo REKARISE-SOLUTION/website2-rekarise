@@ -1,45 +1,24 @@
-/* Approximate visual weighting: obsidian 60%, ice grey 30%, racing red 10%. */
-:root {
-  --page: #0b0d10;
-  --surface: #15181c;
-  --surface-raised: #22262c;
-  --line: #343940;
-  --text: #e8edf0;
-  --muted: #aeb7bf;
-  --accent: #c8102e;
-  --accent-text: #ff667b;
-  --ink: #ffffff;
-  --mint: #e8edf0;
-  --sky: #aeb7bf;
-}
-
 .page-curtain {
   position: fixed;
   inset: 0;
   z-index: 10000;
   display: grid;
   place-items: center;
-  background: #0b0d10;
-  color: #e8edf0;
-  border-top: 6px solid #c8102e;
-  transform: translateY(100%);
+  background: var(--page);
+  color: var(--text);
+  border-inline-start: clamp(8px, 2vw, 32px) solid var(--accent);
+  transform: translateX(100%);
   pointer-events: none;
   contain: strict;
 }
-.page-curtain-brand {
-  font: 700 clamp(2rem, 8vw, 6rem)/1 var(--display-font);
-  letter-spacing: -.07em;
-}
-.page-curtain-brand > span { color: #c8102e; }
+.page-curtain-brand { font: 900 clamp(5rem, 22vw, 24rem)/.85 var(--display-font); letter-spacing: -.1em; }
+.page-curtain-brand > span { color: var(--accent-text); }
 
-/* The persisted curtain supplies the animation. Disable snapshot animations
-   to avoid competing timelines, including existing named project images. */
-::view-transition-group(*),
-::view-transition-old(*),
-::view-transition-new(*) { animation: none !important; }
+/* Astro still manages routing and focus while the persistent curtain animates. */
+::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 ::view-transition-old(*) { display: none; }
 
 @media (prefers-reduced-motion: reduce) {
   .page-curtain { display: none; }
-  html { scroll-behavior: auto; }
+  html[data-navigating] .navigation-progress::before { animation: none; width: 100%; }
 }

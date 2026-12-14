@@ -5,7 +5,6 @@ import '@fontsource-variable/manrope';
 import '@fontsource-variable/dm-sans';
 import '../styles/site.css';
 import '../styles/page-transition.css';
-import '../styles/editorial.css';
 import PageTransition from '../components/PageTransition.astro';
 import { homeUrl, type Language } from '../lib/site';
 
@@ -21,8 +20,8 @@ const isMalay = lang === 'ms';
 const home = homeUrl(lang);
 const brandMarkUrl = '/favicon.svg?v=2';
 const nav = [
+  ['portfolio', isMalay ? 'Karya' : 'Work'],
   ['servis', isMalay ? 'Servis' : 'Services'],
-  ['portfolio', 'Portfolio'],
   ['hubungi', isMalay ? 'Hubungi' : 'Contact'],
 ];
 ---
@@ -36,7 +35,7 @@ const nav = [
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
-    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#101113" />
     <link rel="icon" href={brandMarkUrl} type="image/svg+xml" sizes="any" />
     <link rel="alternate" hreflang={isMalay ? 'en' : 'ms'} href={alternate} />
     <title>{title}</title>
@@ -48,8 +47,7 @@ const nav = [
     <header class="site-header">
       <div class="shell header-inner">
         <a class="brand" href={home} aria-label="Rekarise Solution">
-          <img class="brand-mark" src={brandMarkUrl} alt="" width="39" height="39" />
-          <span class="brand-name">rekarise<span>.</span><small>SOLUTION</small></span>
+          <span class="brand-name">REK<span>.</span></span>
         </a>
 
         <nav class="desktop-nav" aria-label={isMalay ? 'Navigasi utama' : 'Main navigation'}>
@@ -60,7 +58,6 @@ const nav = [
           <a class="language-switch" href={alternate} data-language-switch hreflang={isMalay ? 'en' : 'ms'} aria-label={isMalay ? 'Switch to English' : 'Tukar ke Bahasa Melayu'}>
             <span class:list={[isMalay && 'current-language']}>BM</span><span aria-hidden="true">/</span><span class:list={[!isMalay && 'current-language']}>EN</span>
           </a>
-          <a class="header-contact" href={`${home}#hubungi`}>{isMalay ? 'Bincang projek' : 'Let’s talk'} <ArrowUpRight size={17} /></a>
           <details class="mobile-nav">
             <summary class="icon-button" aria-label={isMalay ? 'Buka menu' : 'Open menu'}><Menu size={20} /></summary>
             <nav aria-label={isMalay ? 'Navigasi mudah alih' : 'Mobile navigation'}>
@@ -77,8 +74,7 @@ const nav = [
     <footer class="site-footer" id="site-footer" data-language-scroll>
       <div class="shell footer-inner">
         <a class="brand" href={home} aria-label="Rekarise Solution">
-          <img class="brand-mark" src={brandMarkUrl} alt="" width="39" height="39" />
-          <span class="brand-name">rekarise<span>.</span><small>SOLUTION</small></span>
+          <span class="brand-name">REK<span>.</span></span>
         </a>
         <p>© {new Date().getFullYear()} Rekarise Solution</p>
         <a href={home}>{isMalay ? 'Utama' : 'Home'} <ArrowUpRight size={15} /></a>

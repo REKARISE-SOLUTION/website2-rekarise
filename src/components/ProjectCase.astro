@@ -6,12 +6,13 @@ import JerseyPreview from './JerseyPreview';
 import ProjectArt from './ProjectArt';
 import RollingNumber from './RollingNumber';
 import hero from '../jersey-hero.png';
-import { caseUrl, galleryUrl, homeUrl, sehatiUrl, type Language, type Project } from '../lib/site';
+import { caseUrl, galleryUrl, homeUrl, projects, sehatiUrl, type Language, type Project } from '../lib/site';
 
 const { lang, project } = Astro.props as { lang: Language; project: Project };
 const bm = lang === 'ms';
 const home = homeUrl(lang);
 const content = project[lang];
+const next = projects[(projects.findIndex(({ id }) => id === project.id) + 1) % projects.length];
 const artwork = await getImage({ src: hero, width: 1280, format: 'webp', quality: 84 });
 const cardDesigns = [
   { src: '/images/business-card-wave.png', width: 733, height: 774, ms: 'Gelombang', en: 'Wave' },
@@ -22,7 +23,7 @@ const cardDesigns = [
 <SiteLayout lang={lang} alternate={caseUrl(bm ? 'en' : 'ms', project)} title={`${content.title} · Rekarise Solution`} description={content.description}>
   <article class="shell case-study">
     <a class="text-link case-back" href={`${home}#portfolio`}><ArrowLeft size={17} />{bm ? 'Kembali ke portfolio' : 'Back to portfolio'}</a>
-    <div class="case-heading" id="case-intro" data-language-scroll>
+    <div class="case-heading" id="case-intro" data-language-scroll data-page-intro>
       <p class="eyebrow"><span class="section-line"></span>{content.label}</p>
       <h1>{content.title}<em>.</em></h1>
       <p>{content.description}</p>
@@ -30,7 +31,7 @@ const cardDesigns = [
 
     {project.id === 'jersey' ? (
       <>
-        <figure class="case-hero" id="case-art" data-language-scroll transition:name="rekarise-jersey">
+        <figure class="case-hero" id="case-art" data-language-scroll>
           <img src={artwork.src} alt={bm ? 'Visual konsep jersi jingga dan hitam bernombor 10' : 'Concept visual of the orange and black number 10 jersey'} width="1280" height="853" fetchpriority="high" />
         </figure>
         <p class="case-caption">{bm ? 'Visual konsep berdasarkan reka bentuk jersi Rekarise.' : 'Concept visual based on the Rekarise jersey design.'}</p>
@@ -81,6 +82,9 @@ const cardDesigns = [
       </>
     )}
 
-    <div class="case-end"><a class="button button-secondary" href={`${home}#hubungi`}>{bm ? 'Bincang projek anda' : 'Talk about your project'}<ArrowUpRight size={19} /></a></div>
+    <div class="case-end">
+      <a class="button button-secondary" href={`${home}#hubungi`}>{bm ? 'Bincang projek anda' : 'Talk about your project'}<ArrowUpRight size={19} aria-hidden="true" /></a>
+      <a class="button button-primary" href={caseUrl(lang, next)}>{bm ? 'Seterusnya' : 'Next'} · {next[lang].title}<ArrowUpRight size={19} aria-hidden="true" /></a>
+    </div>
   </article>
 </SiteLayout>
