@@ -1,0 +1,133 @@
+---
+import { getImage } from 'astro:assets';
+import { AppWindow, ArrowDown, ArrowUpRight, Camera, CreditCard, Image, Mail, MessageCircle, Shirt, Sparkles } from '@lucide/astro';
+import SiteLayout from '../layouts/SiteLayout.astro';
+import Portfolio from './Portfolio';
+import StudioSculpture from './StudioSculpture.astro';
+import ProjectInquiry from './ProjectInquiry.astro';
+import hero from '../jersey-hero.png';
+import { emailUrl, homeUrl, instagramDmUrl, instagramUrl, services, threadsUrl, webHeadline, type Language } from '../lib/site';
+
+const { lang } = Astro.props as { lang: Language };
+const bm = lang === 'ms';
+const copy = bm ? {
+  intro: 'STUDIO REKA BENTUK & WEB',
+  description: 'Kami reka dan bina laman web yang membantu pelanggan memahami perniagaan anda, meneroka servis dan menghubungi anda dengan mudah.',
+  work: 'Lihat portfolio', talk: 'Mulakan projek web',
+  projects: 'Hasil kerja pilihan.', projectsText: 'Teroka karya reka bentuk dan pengalaman digital yang kami bina.',
+  services: 'Apa yang kami buat.', servicesText: 'Dari visual pertama hingga laman yang boleh diteroka, pilih servis yang sesuai dengan projek anda.',
+  contact: 'Ada projek dalam fikiran?', contactText: 'Kongsi apa yang anda perlukan. Kita boleh bincang idea, skop dan langkah seterusnya.',
+  email: 'E-mel',
+} : {
+  intro: 'DESIGN & WEB STUDIO',
+  description: 'We design and build websites that make it easy for customers to understand your business, explore your services and get in touch.',
+  work: 'Explore our work', talk: 'Start a web project',
+  projects: 'Selected work.', projectsText: 'Explore the visual design and digital experiences we create.',
+  services: 'What we do.', servicesText: 'From your first visual to a site people can explore, find the right service for your project.',
+  contact: 'Have a project in mind?', contactText: 'Share what you need. We can talk through the idea, scope and next steps.',
+  email: 'Email',
+};
+
+const optimized = await getImage({ src: hero, width: hero.width, format: 'webp', quality: 84 });
+const compact = await getImage({ src: hero, width: 800, format: 'webp', quality: 80 });
+const jerseySrcSet = `${compact.src} 800w, ${optimized.src} ${hero.width}w`;
+const icons = [AppWindow, Image, CreditCard, Shirt, Sparkles];
+const [headline, accent] = webHeadline[lang];
+---
+
+<SiteLayout lang={lang} alternate={homeUrl(bm ? 'en' : 'ms')} title={`Rekarise Solution · ${bm ? 'Studio Reka Bentuk & Web' : 'Design & Web Studio'}`} description={copy.description}>
+  <section class="hero" id="hero" aria-labelledby="hero-title" data-language-scroll>
+    <div class="hero-edition" aria-hidden="true"><span>INDEPENDENT CREATIVE STUDIO</span><span>DESIGN + TECHNOLOGY</span></div>
+    <div class="shell hero-inner">
+      <div class="hero-content">
+        <p class="eyebrow"><span class="studio-dot"></span>{copy.intro}</p>
+        <h1 id="hero-title">{headline}<br /> <em class="hero-heading-accent">{accent}</em></h1>
+        <p class="hero-description">{copy.description}</p>
+        <div class="hero-actions">
+          <a class="button button-primary" href="#hubungi" data-inquiry-service="web">{copy.talk}<ArrowUpRight size={19} aria-hidden="true" /></a>
+          <a class="button button-secondary" href="#portfolio">{copy.work}<ArrowDown size={17} aria-hidden="true" /></a>
+        </div>
+      </div>
+      <StudioSculpture lang={lang} />
+    </div>
+    <div class="shell hero-footnote"><span>{bm ? 'Idea berani. Pengalaman bermakna.' : 'Bold ideas. Thoughtful experiences.'}</span><a href="#portfolio">{bm ? 'Tatal untuk meneroka' : 'Scroll to discover'}<ArrowDown size={14} /></a><span>REKARISE® — {new Date().getFullYear()}</span></div>
+  </section>
+
+  <div class="studio-ticker" aria-hidden="true"><div>{[0, 1].map(() => <span>DESIGN WITH CHARACTER <i>✳</i> BUILT TO CONNECT <i>✳</i> REKARISE STUDIO <i>✳</i> </span>)}</div></div>
+
+  <section class="section shell portfolio" id="portfolio" aria-labelledby="portfolio-title" data-language-scroll>
+    <div class="section-heading">
+      <div><p class="eyebrow"><span class="section-line"></span>PORTFOLIO</p><h2 id="portfolio-title">{copy.projects}</h2></div>
+      <p>{copy.projectsText}</p>
+    </div>
+    <Portfolio lang={lang} jerseyImage={compact.src} jerseySrcSet={jerseySrcSet} client:visible={{ rootMargin: '420px' }} />
+  </section>
+
+  <section class="section services-section" id="servis" aria-labelledby="services-title" data-language-scroll>
+    <div class="shell">
+      <div class="section-heading">
+        <div><p class="eyebrow"><span class="section-line"></span>{bm ? 'SERVIS' : 'SERVICES'}</p><h2 id="services-title">{copy.services}</h2></div>
+        <p>{copy.servicesText}</p>
+      </div>
+      <div class="service-grid" data-stagger>
+        {services.map((service, index) => {
+          const Icon = icons[index];
+          const [name, description] = service[lang];
+          return (
+            <a class="service-card" href="#hubungi" data-inquiry-service={service.id} style={`--stagger-delay: ${index * 65}ms`}>
+              <span class="service-icon" aria-hidden="true"><Icon size={22} stroke-width={1.65} /></span>
+              <h3>{name}</h3>
+              <p>{description}</p>
+              <ArrowUpRight class="service-arrow" size={18} aria-hidden="true" />
+            </a>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+
+  <section id="hubungi" class="section shell contact-section" aria-labelledby="contact-title" data-language-scroll>
+    <div class="contact-panel">
+      <div>
+        <p class="eyebrow"><span class="section-line"></span>{bm ? 'HUBUNGI KAMI' : 'GET IN TOUCH'}</p>
+        <h2 id="contact-title">{copy.contact}</h2>
+        <p class="contact-description">{copy.contactText}</p>
+        <a class="button button-contact contact-chat" href={instagramDmUrl} target="_blank" rel="noopener">DM Instagram<MessageCircle size={18} aria-hidden="true" /></a>
+        <div class="contact-actions" aria-label={bm ? 'Profil dan e-mel Rekarise' : 'Rekarise social profiles and email'}>
+          <a class="button contact-link" href={instagramUrl} target="_blank" rel="noopener">Instagram<Camera size={17} aria-hidden="true" /></a>
+          <a class="button contact-link" href={threadsUrl} target="_blank" rel="noopener">Threads<ArrowUpRight size={17} aria-hidden="true" /></a>
+          <a class="button contact-link" href={emailUrl}>{copy.email}<Mail size={17} aria-hidden="true" /></a>
+        </div>
+      </div>
+      <ProjectInquiry lang={lang} />
+    </div>
+  </section>
+
+  <script>
+    const interactiveLight = matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
+
+    document.addEventListener('pointermove', (event) => {
+      if (!interactiveLight.matches || event.pointerType !== 'mouse' || !(event.target instanceof Element)) return;
+      const hero = event.target.closest<HTMLElement>('.hero');
+      if (!hero) return;
+      const bounds = hero.getBoundingClientRect();
+      hero.style.setProperty('--light-x', `${event.clientX - bounds.left}px`);
+      hero.style.setProperty('--light-y', `${event.clientY - bounds.top}px`);
+    }, { passive: true });
+
+    let observer: IntersectionObserver | undefined;
+    const initStagger = () => {
+      observer?.disconnect();
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return;
+      observer = new IntersectionObserver((entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          entry.target.classList.add('stagger-visible');
+          observer?.unobserve(entry.target);
+        }
+      }, { threshold: 0.14 });
+      document.querySelectorAll('[data-stagger]').forEach((element) => observer?.observe(element));
+    };
+    document.addEventListener('astro:page-load', initStagger);
+  </script>
+</SiteLayout>

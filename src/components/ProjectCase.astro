@@ -1,0 +1,86 @@
+---
+import { getImage } from 'astro:assets';
+import { ArrowLeft, ArrowUpRight } from '@lucide/astro';
+import SiteLayout from '../layouts/SiteLayout.astro';
+import JerseyPreview from './JerseyPreview';
+import ProjectArt from './ProjectArt';
+import RollingNumber from './RollingNumber';
+import hero from '../jersey-hero.png';
+import { caseUrl, galleryUrl, homeUrl, sehatiUrl, type Language, type Project } from '../lib/site';
+
+const { lang, project } = Astro.props as { lang: Language; project: Project };
+const bm = lang === 'ms';
+const home = homeUrl(lang);
+const content = project[lang];
+const artwork = await getImage({ src: hero, width: 1280, format: 'webp', quality: 84 });
+const cardDesigns = [
+  { src: '/images/business-card-wave.png', width: 733, height: 774, ms: 'Gelombang', en: 'Wave' },
+  { src: '/images/business-card-pastel.png', width: 589, height: 622, ms: 'Pastel', en: 'Pastel' },
+] as const;
+---
+
+<SiteLayout lang={lang} alternate={caseUrl(bm ? 'en' : 'ms', project)} title={`${content.title} · Rekarise Solution`} description={content.description}>
+  <article class="shell case-study">
+    <a class="text-link case-back" href={`${home}#portfolio`}><ArrowLeft size={17} />{bm ? 'Kembali ke portfolio' : 'Back to portfolio'}</a>
+    <div class="case-heading" id="case-intro" data-language-scroll>
+      <p class="eyebrow"><span class="section-line"></span>{content.label}</p>
+      <h1>{content.title}<em>.</em></h1>
+      <p>{content.description}</p>
+    </div>
+
+    {project.id === 'jersey' ? (
+      <>
+        <figure class="case-hero" id="case-art" data-language-scroll transition:name="rekarise-jersey">
+          <img src={artwork.src} alt={bm ? 'Visual konsep jersi jingga dan hitam bernombor 10' : 'Concept visual of the orange and black number 10 jersey'} width="1280" height="853" fetchpriority="high" />
+        </figure>
+        <p class="case-caption">{bm ? 'Visual konsep berdasarkan reka bentuk jersi Rekarise.' : 'Concept visual based on the Rekarise jersey design.'}</p>
+        <div class="case-detail" id="case-detail" data-language-scroll>
+          <div><h2>{bm ? 'Lihat setiap perincian.' : 'See every detail.'}</h2><p>{bm ? 'Pilih warna dan tukar pandangan untuk melihat corak, nombor dan susunan panel.' : 'Choose a colour and switch views to see the pattern, numbering and panels.'}</p></div>
+          <JerseyPreview lang={lang} client:load />
+        </div>
+      </>
+    ) : (
+      <>
+        <div class="case-visual" id="case-art" data-language-scroll><ProjectArt project={project.id} lang={lang} jerseyImage={artwork.src} /></div>
+        {project.id === 'rsvp' && (
+          <div class="case-detail" id="case-detail" data-language-scroll>
+            <div><h2>{bm ? 'Sebuah jemputan interaktif.' : 'An interactive invitation.'}</h2><p>{bm ? 'Buka kad Sehati untuk meneroka atur cara, lokasi, kira detik dan simulasi pengesahan kehadiran.' : 'Open Sehati to explore the itinerary, location, countdown and simulated RSVP.'}</p></div>
+            <div class="case-resource">
+              <RollingNumber value={10} client:visible />
+              <p>{bm ? 'Reka bentuk dalam koleksi Rekarise Studio' : 'Designs in the Rekarise Studio collection'}</p>
+              <div class="case-buttons">
+                <a class="button button-primary" href={sehatiUrl} target="_blank" rel="noopener" aria-describedby="sehati-links-note">{bm ? 'Cuba demo Sehati' : 'Try the Sehati demo'}<ArrowUpRight size={18} aria-hidden="true" /></a>
+                <a class="button button-secondary" href={galleryUrl} target="_blank" rel="noopener" aria-describedby="sehati-links-note">{bm ? 'Lihat koleksi' : 'See the collection'}<ArrowUpRight size={18} aria-hidden="true" /></a>
+              </div>
+              <small class="case-external-note" id="sehati-links-note">{bm ? 'Dibuka dalam tab baharu. Tutup tab itu untuk kembali ke sini.' : 'Opens in a new tab. Close that tab to return here.'}</small>
+            </div>
+          </div>
+        )}
+        {project.id === 'card' && (
+          <div class="case-detail" id="case-detail" data-language-scroll>
+            <div><h2>{bm ? 'Dua gaya, dua muka.' : 'Two styles, two sides.'}</h2><p>{bm ? 'Bandingkan Gelombang yang berkontras tinggi dengan Pastel yang lebih lembut. Setiap contoh memaparkan muka depan dan belakang.' : 'Compare the high-contrast Wave design with the softer Pastel design. Each sample includes the front and back.'}</p></div>
+            <div class="case-business-cards">
+              {cardDesigns.map((card) => (
+                <figure>
+                  <img src={card.src} alt={bm ? `Kad bisnes ${card[lang]}, muka depan dan belakang` : `${card[lang]} business card, front and back`} width={card.width} height={card.height} loading="lazy" />
+                  <figcaption>{card[lang]}</figcaption>
+                </figure>
+              ))}
+            </div>
+          </div>
+        )}
+        {project.id === 'web' && (
+          <div class="case-detail" id="case-detail" data-language-scroll>
+            <div><h2>{bm ? 'Contoh yang boleh anda teroka.' : 'A showcase you can explore.'}</h2><p>{bm ? 'Cuba tukar bahasa atau tapis portfolio mengikut kategori projek.' : 'Switch languages or filter the portfolio by project category.'}</p></div>
+            <div class="case-resource">
+              <ul class="feature-list"><li>{bm ? 'Antara muka BM dan English' : 'Bahasa Melayu and English interface'}</li><li>{bm ? 'Penapis projek interaktif' : 'Interactive project filters'}</li><li>{bm ? 'Susun atur untuk telefon dan desktop' : 'Layouts for phones and desktops'}</li></ul>
+              <a class="button button-primary" href={home}>{bm ? 'Teroka laman Rekarise' : 'Explore the Rekarise site'}<ArrowUpRight size={18} /></a>
+            </div>
+          </div>
+        )}
+      </>
+    )}
+
+    <div class="case-end"><a class="button button-secondary" href={`${home}#hubungi`}>{bm ? 'Bincang projek anda' : 'Talk about your project'}<ArrowUpRight size={19} /></a></div>
+  </article>
+</SiteLayout>

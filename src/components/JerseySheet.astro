@@ -1,0 +1,23 @@
+---
+import { ArrowLeft } from '@lucide/astro';
+import SiteLayout from '../layouts/SiteLayout.astro';
+import { caseUrl, jerseyDesigns, jerseyProject, jerseySheetUrl, type JerseyDesign, type Language } from '../lib/site';
+
+const { lang, design = 'orange' } = Astro.props as { lang: Language; design?: JerseyDesign };
+const bm = lang === 'ms';
+const artwork = jerseyDesigns[design];
+const title = bm ? 'Helaian reka bentuk jersi' : 'Jersey design sheet';
+const description = bm ? 'Pandangan depan, belakang dan lengan jersi sukan khas Rekarise.' : 'Front, back and sleeve views of the Rekarise custom sports jersey.';
+---
+
+<SiteLayout lang={lang} alternate={jerseySheetUrl(bm ? 'en' : 'ms', design)} title={`${title} · ${artwork[lang]} · Rekarise Solution`} description={description}>
+  <article class="shell case-study" id="jersey-sheet" data-language-scroll>
+    <a class="button button-secondary" href={`${caseUrl(lang, jerseyProject)}?design=${design}#case-detail`}>
+      <ArrowLeft size={18} aria-hidden="true" />{bm ? 'Kembali ke reka bentuk jersi' : 'Back to the jersey design'}
+    </a>
+    <h1 class="sheet-title">{title} · {artwork[lang]}</h1>
+    <figure class="sheet-image">
+      <img src={artwork.src} alt={`${description} ${artwork[lang]}.`} width={artwork.width} height={artwork.height} fetchpriority="high" />
+    </figure>
+  </article>
+</SiteLayout>

@@ -1,0 +1,116 @@
+---
+import { ArrowUpRight, MessageCircle } from '@lucide/astro';
+import { services, whatsappUrl, type Language } from '../lib/site';
+
+const { lang } = Astro.props as { lang: Language };
+const bm = lang === 'ms';
+const hasWhatsApp = Boolean(whatsappUrl(''));
+---
+
+<form class="inquiry-card" data-project-inquiry lang={lang} aria-labelledby="inquiry-title">
+  <h3 id="inquiry-title">{bm ? 'Mulakan chat' : 'Start a conversation'}</h3>
+
+  <div class="inquiry-reply">
+    <span class="inquiry-avatar" aria-hidden="true"><MessageCircle size={18} /></span>
+    <div>
+      <strong>Rekarise Solution</strong>
+      <p>{bm ? 'Hai! Terima kasih kerana menghubungi kami. Pilih servis yang anda perlukan dan ceritakan sedikit tentang projek anda.' : 'Hi! Thanks for reaching out. Pick the service you need and tell us a little about your project.'}</p>
+    </div>
+  </div>
+
+  <fieldset class="inquiry-services">
+    <legend>{bm ? 'Servis yang anda perlukan' : 'Which service do you need?'}</legend>
+    <div class="inquiry-choices">
+      {services.map((service) => (
+        <label class="inquiry-choice">
+          <input class="visually-hidden" type="radio" name="service" value={service.id} data-service-label={service[lang][0]} required />
+          <span>{service[lang][0]}</span>
+        </label>
+      ))}
+    </div>
+  </fieldset>
+
+  <label class="inquiry-field">
+    <span>{bm ? 'Butiran projek' : 'Project details'} <small>{bm ? '(pilihan)' : '(optional)'}</small></span>
+    <textarea data-project-details rows="3" maxlength="700" placeholder={bm ? 'Contohnya, jenis majlis, kuantiti atau tarikh yang anda sasarkan.' : 'For example, your event, quantity or target date.'}></textarea>
+  </label>
+
+  <div class="inquiry-actions">
+    <button class="button button-primary" type="submit" data-inquiry-send="instagram" disabled>
+      {bm ? 'Salin mesej & buka DM Instagram' : 'Copy message & open Instagram DM'}<ArrowUpRight size={17} aria-hidden="true" />
+    </button>
+    {hasWhatsApp && (
+      <button class="button button-secondary" type="submit" data-inquiry-send="whatsapp" disabled>
+        WhatsApp<ArrowUpRight size={17} aria-hidden="true" />
+      </button>
+    )}
+  </div>
+  <p class="inquiry-help">{bm ? 'Tampal mesej dalam DM Instagram, kemudian tekan Hantar.' : 'Paste the message into Instagram DM, then tap Send.'}</p>
+  <p class="inquiry-help">
+    {bm ? 'Di komputer, ' : 'On desktop, '}
+    <button class="inquiry-profile-action" type="submit" data-inquiry-send="instagram-web" disabled>{bm ? 'salin mesej dan buka profil Instagram' : 'copy the message and open our Instagram profile'}</button>
+    {bm ? ', kemudian pilih Message.' : ', then select Message.'}
+  </p>
+  <p class="inquiry-status" role="status" data-inquiry-status></p>
+  <label class="inquiry-field inquiry-fallback" data-inquiry-fallback hidden>
+    <span>{bm ? 'Salin mesej ini' : 'Copy this message'}</span>
+    <textarea data-inquiry-message rows="4" readonly></textarea>
+  </label>
+  <noscript><p class="inquiry-help">{bm ? 'Gunakan pautan DM Instagram untuk menghantar pertanyaan.' : 'Use the Instagram DM link to send your enquiry.'}</p></noscript>
+</form>
+
+<script>
+  import { instagramDmUrl, instagramUrl, whatsappUrl } from '../lib/site';
+
+  document.addEventListener('astro:page-load', () => {
+    document.querySelectorAll<HTMLButtonElement>('[data-inquiry-send]').forEach((button) => { button.disabled = false; });
+  });
+
+  document.addEventListener('click', (event) => {
+    if (!(event.target instanceof Element) || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const service = event.target.closest<HTMLElement>('[data-inquiry-service]')?.dataset.inquiryService;
+    if (!service) return;
+    const choices = Array.from(document.querySelectorAll<HTMLInputElement>('[data-project-inquiry] input[name="service"]'));
+    const choice = choices.find((input) => input.value === service);
+    if (choice) choice.checked = true;
+  });
+
+  document.addEventListener('submit', (event) => {
+    const form = event.target;
+    if (!(form instanceof HTMLFormElement) || !form.matches('[data-project-inquiry]')) return;
+    event.preventDefault();
+    const service = form.querySelector<HTMLInputElement>('input[name="service"]:checked')?.dataset.serviceLabel;
+    const status = form.querySelector<HTMLElement>('[data-inquiry-status]');
+    const fallback = form.querySelector<HTMLElement>('[data-inquiry-fallback]');
+    const messageField = form.querySelector<HTMLTextAreaElement>('[data-inquiry-message]');
+    if (!service || !status || !fallback || !messageField) return;
+
+    const bm = form.lang === 'ms';
+    const details = form.querySelector<HTMLTextAreaElement>('[data-project-details]')?.value.trim();
+    const message = [
+      bm ? 'Hai Rekarise Solution, saya berminat untuk mulakan projek.' : 'Hi Rekarise Solution, I’d like to start a project.',
+      `${bm ? 'Servis' : 'Service'}: ${service}`,
+    ];
+    if (details) message.push(`${bm ? 'Butiran projek' : 'Project details'}: ${details}`);
+    const text = message.join('\n');
+
+    status.textContent = '';
+    fallback.hidden = true;
+    const channel = event.submitter?.dataset.inquirySend;
+    if (channel === 'whatsapp') {
+      const url = whatsappUrl(text);
+      if (url) window.open(url, '_blank', 'noopener');
+      return;
+    }
+
+    messageField.value = text;
+    fallback.hidden = false;
+    status.textContent = bm ? 'Mesej projek anda sudah disediakan.' : 'Your project message is ready.';
+    void navigator.clipboard?.writeText(text).then(() => {
+      if (!fallback.hidden && messageField.value === text) {
+        status.textContent = bm ? 'Mesej disalin. Tampal dalam DM Instagram untuk menghantarnya.' : 'Message copied. Paste it into Instagram DM to send it.';
+      }
+    }, () => { /* The message field stays available for manual copying. */ });
+    window.open(channel === 'instagram-web' ? instagramUrl : instagramDmUrl, '_blank', 'noopener');
+  });
+</script>

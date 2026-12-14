@@ -1,0 +1,137 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import { ArrowDownRight, ArrowUpRight, Menu } from '@lucide/astro';
+import '@fontsource-variable/manrope';
+import '@fontsource-variable/dm-sans';
+import '../styles/site.css';
+import '../styles/page-transition.css';
+import PageTransition from '../components/PageTransition.astro';
+import { homeUrl, type Language } from '../lib/site';
+
+interface Props {
+  lang: Language;
+  alternate: string;
+  title: string;
+  description: string;
+}
+
+const { lang, alternate, title, description } = Astro.props;
+const isMalay = lang === 'ms';
+const home = homeUrl(lang);
+const brandMarkUrl = '/favicon.svg?v=2';
+const nav = [
+  ['servis', isMalay ? 'Servis' : 'Services'],
+  ['portfolio', 'Portfolio'],
+  ['hubungi', isMalay ? 'Hubungi' : 'Contact'],
+];
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href={brandMarkUrl} type="image/svg+xml" sizes="any" />
+    <link rel="alternate" hreflang={isMalay ? 'en' : 'ms'} href={alternate} />
+    <title>{title}</title>
+    <ClientRouter fallback="swap" />
+  </head>
+  <body>
+    <PageTransition />
+    <a class="skip-link" href="#main">{isMalay ? 'Langkau ke kandungan' : 'Skip to content'}</a>
+    <header class="site-header">
+      <div class="shell header-inner">
+        <a class="brand" href={home} aria-label="Rekarise Solution">
+          <img class="brand-mark" src={brandMarkUrl} alt="" width="39" height="39" />
+          <span class="brand-name">rekarise<span>.</span><small>SOLUTION</small></span>
+        </a>
+
+        <nav class="desktop-nav" aria-label={isMalay ? 'Navigasi utama' : 'Main navigation'}>
+          {nav.map(([id, label]) => <a href={`${home}#${id}`}>{label}</a>)}
+        </nav>
+
+        <div class="header-actions">
+          <a class="language-switch" href={alternate} data-language-switch hreflang={isMalay ? 'en' : 'ms'} aria-label={isMalay ? 'Switch to English' : 'Tukar ke Bahasa Melayu'}>
+            <span class:list={[isMalay && 'current-language']}>BM</span><span aria-hidden="true">/</span><span class:list={[!isMalay && 'current-language']}>EN</span>
+          </a>
+          <a class="header-contact" href={`${home}#hubungi`}>{isMalay ? 'Bincang projek' : 'Let’s talk'} <ArrowUpRight size={17} /></a>
+          <details class="mobile-nav">
+            <summary class="icon-button" aria-label={isMalay ? 'Buka menu' : 'Open menu'}><Menu size={20} /></summary>
+            <nav aria-label={isMalay ? 'Navigasi mudah alih' : 'Mobile navigation'}>
+              {nav.map(([id, label]) => <a href={`${home}#${id}`}>{label}<ArrowDownRight size={16} /></a>)}
+            </nav>
+          </details>
+        </div>
+      </div>
+      <div class="navigation-progress" aria-hidden="true"></div>
+    </header>
+
+    <main id="main" class="site-main"><slot /></main>
+
+    <footer class="site-footer" id="site-footer" data-language-scroll>
+      <div class="shell footer-inner">
+        <a class="brand" href={home} aria-label="Rekarise Solution">
+          <img class="brand-mark" src={brandMarkUrl} alt="" width="39" height="39" />
+          <span class="brand-name">rekarise<span>.</span><small>SOLUTION</small></span>
+        </a>
+        <p>© {new Date().getFullYear()} Rekarise Solution</p>
+        <a href={home}>{isMalay ? 'Utama' : 'Home'} <ArrowUpRight size={15} /></a>
+      </div>
+    </footer>
+
+    <script>
+      let navigationTimer: ReturnType<typeof setTimeout> | undefined;
+
+      function endNavigation() {
+        clearTimeout(navigationTimer);
+        delete document.documentElement.dataset.navigating;
+      }
+
+      document.addEventListener('astro:before-preparation', (event) => {
+        endNavigation();
+        navigationTimer = setTimeout(() => { document.documentElement.dataset.navigating = ''; }, 160);
+        event.signal.addEventListener('abort', endNavigation, { once: true });
+
+        if (!event.sourceElement?.matches('[data-language-switch]')) return;
+
+        const scrollTop = window.scrollY;
+        const headerBottom = document.querySelector('.site-header')?.getBoundingClientRect().bottom ?? 0;
+        const sections = Array.from(document.querySelectorAll<HTMLElement>('[data-language-scroll]'));
+        const section = sections.findLast((item) => item.getBoundingClientRect().top <= headerBottom);
+        const sectionOffset = section ? -section.getBoundingClientRect().top : 0;
+        const restoreFocus = document.activeElement === event.sourceElement;
+
+        document.addEventListener('astro:after-swap', () => {
+          const translatedSection = section && document.getElementById(section.id);
+          const top = translatedSection
+            ? window.scrollY + translatedSection.getBoundingClientRect().top + sectionOffset
+            : scrollTop;
+          window.scrollTo({ top, behavior: 'instant' });
+          if (restoreFocus) document.querySelector<HTMLElement>('[data-language-switch]')?.focus({ preventScroll: true });
+        }, { once: true, signal: event.signal });
+      });
+      document.addEventListener('astro:after-preparation', endNavigation);
+      document.addEventListener('astro:after-swap', endNavigation);
+
+      document.addEventListener('click', (event) => {
+        if (!(event.target instanceof Element)) return;
+        const openMenu = document.querySelector<HTMLDetailsElement>('.mobile-nav[open]');
+        if (openMenu && (!openMenu.contains(event.target) || event.target.closest('a'))) openMenu.open = false;
+      });
+
+      document.addEventListener('keydown', (event) => {
+        if (event.key !== 'Escape') return;
+        const openMenu = document.querySelector<HTMLDetailsElement>('.mobile-nav[open]');
+        if (openMenu) {
+          openMenu.open = false;
+          openMenu.querySelector('summary')?.focus();
+        }
+      });
+    </script>
+  </body>
+</html>

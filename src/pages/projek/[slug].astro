@@ -1,0 +1,11 @@
+---
+import ProjectCase from '../../components/ProjectCase.astro';
+import { projects, type Project } from '../../lib/site';
+
+export function getStaticPaths() {
+  return projects.map((project) => ({ params: { slug: project.slug.ms }, props: { project } }));
+}
+
+const { project } = Astro.props as { project: Project };
+---
+<ProjectCase lang="ms" project={project} />
