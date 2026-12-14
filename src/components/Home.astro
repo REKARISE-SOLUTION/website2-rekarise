@@ -3,7 +3,7 @@ import { getImage } from 'astro:assets';
 import { AppWindow, ArrowDown, ArrowUpRight, Camera, CreditCard, Image, Mail, MessageCircle, Shirt, Sparkles } from '@lucide/astro';
 import SiteLayout from '../layouts/SiteLayout.astro';
 import Portfolio from './Portfolio';
-import StudioSculpture from './StudioSculpture.astro';
+import WorkGallery from './WorkGallery.astro';
 import ProjectInquiry from './ProjectInquiry.astro';
 import hero from '../jersey-hero.png';
 import { emailUrl, homeUrl, instagramDmUrl, instagramUrl, services, threadsUrl, webHeadline, type Language } from '../lib/site';
@@ -48,7 +48,7 @@ const [headline, accent] = webHeadline[lang];
           <a class="button button-secondary" href="#portfolio">{copy.work}<ArrowDown size={17} aria-hidden="true" /></a>
         </div>
       </div>
-      <StudioSculpture lang={lang} />
+      <WorkGallery lang={lang} image={compact.src} srcset={jerseySrcSet} />
     </div>
     <div class="shell hero-footnote"><span>{bm ? 'Idea berani. Pengalaman bermakna.' : 'Bold ideas. Thoughtful experiences.'}</span><a href="#portfolio">{bm ? 'Tatal untuk meneroka' : 'Scroll to discover'}<ArrowDown size={14} /></a><span>REKARISE® — {new Date().getFullYear()}</span></div>
   </section>

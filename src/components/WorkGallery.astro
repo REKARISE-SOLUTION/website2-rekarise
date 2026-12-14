@@ -1,0 +1,18 @@
+---
+import ProjectArt from './ProjectArt';
+import { projects, caseUrl, type Language } from '../lib/site';
+const { lang, image, srcset } = Astro.props as { lang: Language; image: string; srcset: string };
+---
+<div class="work-gallery" aria-label={lang === 'ms' ? 'Teroka projek pilihan' : 'Explore selected projects'}>
+  <div class="gallery-ruler" aria-hidden="true"></div>
+  <div class="gallery-track">
+    {projects.map((project, index) => (
+      <a class="gallery-panel" href={caseUrl(lang, project)} aria-label={project[lang].title}>
+        <div class="gallery-image"><ProjectArt project={project.id} lang={lang} jerseyImage={image} jerseySrcSet={srcset} /></div>
+        <span class="gallery-index">0{index + 1}</span>
+        <div class="gallery-label"><span>{project[lang].label}</span><strong>{project[lang].title}</strong></div>
+      </a>
+    ))}
+  </div>
+  <div class="gallery-meta"><span>{lang === 'ms' ? 'KARYA PILIHAN / REKARISE' : 'SELECTED WORK / REKARISE'}</span><span>{lang === 'ms' ? 'Pilih untuk meneroka' : 'Select to explore'} <i></i> 04</span></div>
+</div>

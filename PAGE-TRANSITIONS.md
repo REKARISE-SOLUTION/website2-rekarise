@@ -1,5 +1,18 @@
 # Transisi halaman Rekarise
 
+## UI galeri editorial
+
+`src/components/WorkGallery.astro` memaparkan empat projek sebenar dengan pautan
+ke halaman kes, label yang boleh dibaca dan fokus keyboard. Komponen dirender
+oleh Astro tanpa hydration tambahan. Pada telefon, galeri boleh disapu secara
+mendatar dengan scroll snap; setiap kad kekal sebagai pautan HTML biasa.
+`src/styles/editorial.css` mengawal susun atur galeri, header minimal, tipografi,
+kad servis dan panel hubungan ice grey. Warna UI lama turut diganti dalam
+`site.css` dan favicon. Imej hasil kerja pelanggan mengekalkan warna asal.
+
+Reka bentuk mengambil arah ruang kosong, galeri monokrom dan tipografi editorial
+daripada imej rujukan pengguna, sambil menggunakan kandungan dan identiti Rekarise.
+
 Pilihan A (tirai berjenama) menggunakan Astro ClientRouter dan Web Animations API.
 Projek asal ialah Astro + React islands, sesuai untuk laman agensi dan portfolio.
 Tiada dependency animasi tambahan. Motion sedia ada kekal untuk interaksi React.
