@@ -28,7 +28,7 @@ export default function Portfolio({ lang, jerseyImage, jerseySrcSet }: Props) {
       <p className="visually-hidden" role="status">
         {lang === 'ms' ? `${results.length} projek dipaparkan` : `${results.length} projects shown`}
       </p>
-      <div className="portfolio-grid">
+      <div className="portfolio-grid" data-scroll-ribbon={filter === 'all' ? '' : undefined}>
         <AnimatePresence initial={false}>
           {results.map((project) => (
             <motion.article key={project.id} layout="position" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.15 } }} className="project-card">

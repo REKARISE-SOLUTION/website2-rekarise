@@ -64,7 +64,7 @@ html[data-navigating] .navigation-progress::before { content: ''; display: block
 .cover-index:hover { color: var(--accent-text); }
 .red-square { display: inline-block; width: 8px; height: 8px; background: var(--accent-text); }
 .cover-intro h1 { width: 100%; font-size: clamp(44px, 16.3vw, 280px); line-height: .91; letter-spacing: -.085em; font-weight: 900; margin: .05em 0 -.115em -.035em; }
-.cover-intro h1 span { color: var(--accent-text); }
+.cover-title-dot { display: inline-block; color: var(--accent-text); }
 .featured-work { position: relative; display: block; }
 .featured-slide { position: relative; display: grid; grid-template-columns: 71fr 29fr; min-height: clamp(324px, 34vw, 505px); background: var(--surface); }
 .featured-frame { overflow: hidden; }
@@ -79,15 +79,16 @@ html[data-navigating] .navigation-progress::before { content: ''; display: block
 .featured-link::after { content: ''; position: absolute; inset: 0; }
 .featured-link:hover { color: var(--accent); }
 .featured-link:focus-visible { outline-color: var(--accent); }
-.featured-controls { position: absolute; right: 0; bottom: 0; display: flex; align-items: center; background: var(--accent); color: white; }
+.featured-controls { position: absolute; z-index: 1; right: 0; bottom: 0; display: flex; align-items: center; background: var(--accent); color: white; }
 .featured-count { padding-inline: 18px; font-size: 12px; font-weight: 750; font-variant-numeric: tabular-nums; }
 .featured-controls button { display: grid; place-content: center; width: 54px; min-height: 52px; padding: 0; border: 0; border-left: 1px solid #ffffff66; background: transparent; }
+.featured-controls [data-rotation] { border-left: 0; border-right: 1px solid #ffffff66; }
 .featured-controls button:hover { background: #a30d26; }
 .featured-controls button:focus-visible { outline: 2px solid white; outline-offset: -4px; }
 .cover-foot { color: var(--muted); margin-top: 18px; }
 
 .work-section, .services-section, .contact-panel { padding-block: clamp(54px, 8vw, 122px); }
-.work-section { background: var(--text); color: var(--page); color-scheme: light; }
+.work-section { overflow-x: clip; background: var(--text); color: var(--page); color-scheme: light; }
 .section-heading { display: flex; flex-wrap: wrap; gap: 14px 34px; justify-content: space-between; align-items: end; margin-bottom: clamp(25px, 4.5vw, 65px); }
 .section-heading h2, .contact-intro h2 { font-size: clamp(42px, 7.8vw, 126px); line-height: .97; letter-spacing: -.085em; font-weight: 830; }
 .section-heading h2 span { color: var(--accent-text); }
@@ -105,6 +106,38 @@ html[data-navigating] .navigation-progress::before { content: ''; display: block
 .project-caption h3 { font-size: clamp(19px, 2.5vw, 34px); letter-spacing: -.04em; line-height: 1.1; }
 .project-arrow { display: grid; place-items: center; width: 44px; min-height: 44px; flex: none; transition: transform .3s; }
 .project-link:is(:hover, :focus-visible) .project-arrow { transform: translate(3px,-3px); color: var(--accent); }
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .portfolio-grid[data-scroll-ribbon] { view-timeline: --portfolio-ribbon block; }
+
+    .portfolio-grid[data-scroll-ribbon]:not(:focus-within) .project-link {
+      animation: settle-project .9s cubic-bezier(.3, .2, .3, 1) both;
+      animation-timeline: --portfolio-ribbon;
+      animation-range: entry var(--ribbon-start, 0%) entry var(--ribbon-end, 80%);
+    }
+
+    .portfolio-grid .project-card:nth-child(4n + 1) { --ribbon-x: 22%; --ribbon-y: 12%; --ribbon-angle: -10deg; }
+    .portfolio-grid .project-card:nth-child(4n + 2) { --ribbon-x: -16%; --ribbon-y: 14%; --ribbon-angle: 8deg; --ribbon-start: 8%; }
+    .portfolio-grid .project-card:nth-child(4n + 3) { --ribbon-x: 31%; --ribbon-y: -20%; --ribbon-angle: 9deg; --ribbon-start: 20%; --ribbon-end: 92%; }
+    .portfolio-grid .project-card:nth-child(4n + 4) { --ribbon-x: -28%; --ribbon-y: -25%; --ribbon-angle: -8deg; --ribbon-start: 28%; --ribbon-end: 100%; }
+
+    @keyframes settle-project {
+      from { translate: var(--ribbon-x) var(--ribbon-y); rotate: var(--ribbon-angle); scale: .88; }
+      to { translate: 0 0; rotate: 0deg; scale: 1; }
+    }
+
+    @media (max-width: 540px) {
+      .portfolio-grid[data-scroll-ribbon]:not(:focus-within) .project-link {
+        animation-timeline: view(block);
+        animation-range: entry 0% entry 68%;
+      }
+
+      .portfolio-grid .project-card:nth-child(odd) { --ribbon-x: 5%; --ribbon-y: 9%; --ribbon-angle: -4deg; }
+      .portfolio-grid .project-card:nth-child(even) { --ribbon-x: -5%; --ribbon-y: 9%; --ribbon-angle: 4deg; }
+    }
+  }
+}
 
 .services-section .section-heading > p { color: var(--muted); }
 .service-list { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--line); }
@@ -173,6 +206,9 @@ html[data-navigating] .navigation-progress::before { content: ''; display: block
   .inquiry-actions > button { max-width: 100%; text-align: start; }
   .jersey-preview { min-width: 0; }
   .footer-inner { min-height: 82px; }
+}
+@media (max-width: 380px) {
+  .featured-caption { padding-bottom: 54px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
