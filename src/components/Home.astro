@@ -24,7 +24,7 @@ const jerseySrcSet = `${compact.src} 640w, ${artwork.src} 1280w`;
     <div class="cover-intro" data-page-intro>
       <p class="folio-label"><span class="red-square" aria-hidden="true"></span>{bm ? 'Studio reka bentuk & web' : 'Design & web studio'}</p>
       <a class="cover-index folio-label" href="#portfolio">{bm ? 'Indeks projek' : 'Work index'} <ArrowDown size={15} aria-hidden="true" /></a>
-      <h1 id="studio-title">REKARISE<span aria-hidden="true">.</span></h1>
+      <h1 id="studio-title" aria-label="Rekarise"><span data-cover-word aria-hidden="true">REKARISE</span><span class="cover-title-dot" aria-hidden="true">.</span></h1>
     </div>
     <WorkGallery lang={lang} image={compact.src} srcset={jerseySrcSet} />
     <p class="cover-foot folio-label">{description}</p>
@@ -72,3 +72,7 @@ const jerseySrcSet = `${compact.src} 640w, ${artwork.src} 1280w`;
     </div>
   </section>
 </SiteLayout>
+
+<script>
+  import '../lib/cover-title-motion';
+</script>

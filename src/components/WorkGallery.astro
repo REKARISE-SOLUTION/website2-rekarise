@@ -1,5 +1,5 @@
 ---
-import { ArrowLeft, ArrowRight, ArrowUpRight } from '@lucide/astro';
+import { ArrowLeft, ArrowRight, ArrowUpRight, Pause, Play } from '@lucide/astro';
 import ProjectArt from './ProjectArt';
 import { projects, caseUrl, type Language } from '../lib/site';
 
@@ -9,6 +9,21 @@ const number = (index: number) => String(index + 1).padStart(2, '0');
 ---
 
 <rekarise-gallery class="featured-work" aria-label={bm ? 'Projek pilihan' : 'Featured work'}>
+  <div class="featured-controls" data-controls hidden>
+    <button
+      type="button"
+      data-rotation
+      data-play-label={bm ? 'Mainkan tayangan automatik' : 'Play automatic slideshow'}
+      data-pause-label={bm ? 'Jeda tayangan automatik' : 'Pause automatic slideshow'}
+    >
+      <Play size={18} aria-hidden="true" data-play-icon />
+      <Pause size={18} aria-hidden="true" data-pause-icon />
+    </button>
+    <p class="featured-count" aria-hidden="true"><span data-count>01</span> / {number(projects.length - 1)}</p>
+    <p class="visually-hidden" aria-live="polite" aria-atomic="true" data-announcement></p>
+    <button type="button" data-step="-1" aria-label={bm ? 'Projek sebelumnya' : 'Previous project'}><ArrowLeft size={23} aria-hidden="true" /></button>
+    <button type="button" data-step="1" aria-label={bm ? 'Projek seterusnya' : 'Next project'}><ArrowRight size={23} aria-hidden="true" /></button>
+  </div>
   <div class="featured-frame">
     {projects.map((project, index) => (
       <article class="featured-slide" data-slide hidden={index !== 0}>
@@ -23,47 +38,115 @@ const number = (index: number) => String(index + 1).padStart(2, '0');
       </article>
     ))}
   </div>
-  <div class="featured-controls" data-controls hidden>
-    <p class="featured-count" aria-live="polite" aria-atomic="true">
-      <span data-count aria-hidden="true">01</span><span aria-hidden="true"> / {number(projects.length - 1)}</span>
-      <span class="visually-hidden" data-announcement></span>
-    </p>
-    <button type="button" data-step="-1" aria-label={bm ? 'Projek sebelumnya' : 'Previous project'}><ArrowLeft size={23} aria-hidden="true" /></button>
-    <button type="button" data-step="1" aria-label={bm ? 'Projek seterusnya' : 'Next project'}><ArrowRight size={23} aria-hidden="true" /></button>
-  </div>
 </rekarise-gallery>
 
 <script>
+  const slideInterval = 3000;
+
   class RekariseGallery extends HTMLElement {
+    private cleanup?: () => void;
+
     connectedCallback() {
       const controls = this.querySelector<HTMLElement>('[data-controls]');
       const count = this.querySelector('[data-count]');
       const announcement = this.querySelector('[data-announcement]');
+      const rotation = this.querySelector<HTMLButtonElement>('[data-rotation]');
+      const playIcon = rotation?.querySelector('[data-play-icon]');
+      const pauseIcon = rotation?.querySelector('[data-pause-icon]');
       const slides = Array.from(this.querySelectorAll<HTMLElement>('[data-slide]'));
-      if (!controls || !count || !announcement || slides.length < 2) return;
+      if (!controls || !count || !announcement || !rotation || !playIcon || !pauseIcon || slides.length < 2) return;
 
+      const motion = matchMedia('(prefers-reduced-motion: reduce)');
+      const controller = new AbortController();
+      const options = { signal: controller.signal };
       let index = slides.findIndex((slide) => !slide.hidden);
-      controls.hidden = false;
+      let visible = false;
+      let hovered = matchMedia('(hover: hover)').matches && this.matches(':hover');
+      let userPlayback: boolean | undefined;
+      let timer: ReturnType<typeof setTimeout> | undefined;
+      let slideAnimation: Animation | undefined;
+      const playing = () => userPlayback ?? !motion.matches;
 
-      controls.onclick = (event) => {
-        if (!(event.target instanceof Element)) return;
-        const button = event.target.closest<HTMLButtonElement>('[data-step]');
-        if (!button) return;
-
-        const direction = Number(button.dataset.step);
+      const showSlide = (direction: number, announce = false) => {
+        slideAnimation?.cancel();
         slides[index].hidden = true;
         index = (index + direction + slides.length) % slides.length;
         const slide = slides[index];
         slide.hidden = false;
         count.textContent = String(index + 1).padStart(2, '0');
-        announcement.textContent = slide.querySelector('h2')?.textContent ?? '';
+        announcement.textContent = announce ? slide.querySelector('h2')?.textContent ?? '' : '';
 
-        if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-        slide.querySelector('.featured-art')?.animate(
+        if (motion.matches) return;
+        slideAnimation = slide.querySelector('.featured-art')?.animate(
           [{ opacity: .35, transform: `translateX(${direction * 3}%)` }, { opacity: 1, transform: 'translateX(0)' }],
           { duration: 460, easing: 'cubic-bezier(.2,.75,.25,1)' },
         );
       };
+
+      const schedule = () => {
+        clearTimeout(timer);
+        if (!playing() || !visible || hovered || document.hidden || this.querySelector(':focus-visible:not([data-rotation])')) return;
+        timer = setTimeout(() => {
+          showSlide(1);
+          schedule();
+        }, slideInterval);
+      };
+
+      const updatePlayback = () => {
+        const enabled = playing();
+        const label = enabled ? rotation.dataset.pauseLabel : rotation.dataset.playLabel;
+        if (label) rotation.setAttribute('aria-label', label);
+        playIcon.toggleAttribute('hidden', enabled);
+        pauseIcon.toggleAttribute('hidden', !enabled);
+        schedule();
+      };
+
+      controls.addEventListener('click', (event) => {
+        if (!(event.target instanceof Element)) return;
+        const button = event.target.closest<HTMLButtonElement>('button');
+        if (!button) return;
+
+        if (button === rotation) {
+          userPlayback = !playing();
+          updatePlayback();
+        } else {
+          showSlide(Number(button.dataset.step), true);
+          schedule();
+        }
+      }, options);
+
+      this.addEventListener('pointerenter', (event) => {
+        if (event.pointerType === 'touch') return;
+        hovered = true;
+        schedule();
+      }, options);
+      this.addEventListener('pointerleave', () => {
+        hovered = false;
+        schedule();
+      }, options);
+      this.addEventListener('focusin', schedule, options);
+      this.addEventListener('focusout', schedule, options);
+      document.addEventListener('visibilitychange', schedule, options);
+      motion.addEventListener('change', updatePlayback, options);
+
+      const intersection = new IntersectionObserver(([entry]) => {
+        visible = entry.intersectionRatio >= .35;
+        schedule();
+      }, { threshold: .35 });
+      intersection.observe(this);
+      updatePlayback();
+      controls.hidden = false;
+
+      this.cleanup = () => {
+        controller.abort();
+        clearTimeout(timer);
+        slideAnimation?.cancel();
+        intersection.disconnect();
+      };
+    }
+
+    disconnectedCallback() {
+      this.cleanup?.();
     }
   }
 
